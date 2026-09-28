@@ -350,8 +350,9 @@ class EnergySystemBuilder:
         central_techs_per_region: dict[int, dict[str, CentralTechnology]] = {
             region_id: {} for region_id in self._region_topologies().keys()}
         for commodity, region_ids in effective_locations.items():
-            for region_id in region_ids:
-                for central_tech_name in CentralTechnology.get_type_names_by_attribute("commodity_out", commodity):
+            for central_tech_name in CentralTechnology.get_type_names_by_attribute("commodity_out", commodity):
+                pinned = CentralTechnology.get_type_defaults(central_tech_name).get("constrain_location_to_streets")
+                for region_id in (self._region_topologies() if pinned else region_ids):
                     if not self._can_place_tech_in_region(central_tech_name, region_id):
                         continue
                     central_techs_per_region[region_id][central_tech_name] = CentralTechnology.from_name(
